@@ -1,0 +1,22 @@
+{
+  "task_id": "DEV-f025f710-e705-11f1-9809-c5d922fa5be5-7d8b4ce3-37a8-49bb-af0c-5685dbd4e872",
+  "stage": "review",
+  "node": "代码评审",
+  "skill": "dtazziboot-java-code-review",
+  "date": "2026-11-27",
+  "blocker_count": 1,
+  "p0_count": 1,
+  "p1_count": 2,
+  "p2_count": 11,
+  "merge_recommendation": "修复后合并",
+  "report_path": ".agents/20261127-目标_帮助用户记录日常待办事项_核心功能/cr_report.md",
+  "checklist_path": ".agents/20261127-目标_帮助用户记录日常待办事项_核心功能/2026-11-27-todo-core-cr-checklist.md",
+  "blockers": [
+    {
+      "id": "P0-1",
+      "rule_ids": ["G8.2", "G8.6", "G9.1"],
+      "location": "todo-app/src/common/db.ts:18-19",
+      "summary": "MySQL 连接池等待队列无上限（queueLimit:0）且连接获取无超时，系分 5.2/6.1「连接获取设置超时上限」未落地，DB 故障时请求堆积可拖垮进程"
+    }
+  ]
+}
