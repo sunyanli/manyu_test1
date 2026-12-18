@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 /**
  * 待办事项服务实现
@@ -40,6 +41,9 @@ public class TodoServiceImpl implements TodoService {
 
     /** 事项描述最大长度 */
     private static final int MAX_DESCRIPTION_LENGTH = 500;
+
+    /** 业务统一时区，避免 JVM 默认时区漂移导致落库时间不一致 */
+    private static final ZoneId BUSINESS_ZONE_ID = ZoneId.of("Asia/Shanghai");
 
     private final TodoItemMapper todoItemMapper;
     private final EmployeeMapper employeeMapper;
@@ -72,7 +76,7 @@ public class TodoServiceImpl implements TodoService {
         }
 
         // R04：服务端固定赋值 status/tenantId，外部不可指定
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(BUSINESS_ZONE_ID);
         TodoItem todoItem = new TodoItem();
         todoItem.setTitle(title);
         todoItem.setDescription(description);
