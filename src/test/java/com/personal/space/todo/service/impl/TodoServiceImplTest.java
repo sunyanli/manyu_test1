@@ -73,7 +73,7 @@ class TodoServiceImplTest {
         doAnswer(invocation -> {
             TodoItemDO todoItem = invocation.getArgument(0);
             todoItem.setId(1002L);
-            todoItem.setGmtCreate(LocalDateTime.now());
+            todoItem.setGmtCreate(LocalDateTime.of(2026, 12, 21, 10, 30, 0));
             return 1;
         }).when(todoItemMapper).insert(any(TodoItemDO.class));
 
@@ -96,6 +96,18 @@ class TodoServiceImplTest {
     void should_throwBizException_when_paramNull() {
         // Act & Assert
         assertThatThrownBy(() -> todoService.create(null))
+                .isInstanceOf(BizException.class)
+                .extracting("code")
+                .isEqualTo(TodoErrorCodeEnum.PARAM_INVALID.getCode());
+    }
+
+    @Test
+    void should_throwBizException_when_titleBlank() {
+        // Arrange：R01 边界，title 全空白去空格后为空
+        TodoCreateParam param = buildParam(" ", "描述");
+
+        // Act & Assert
+        assertThatThrownBy(() -> todoService.create(param))
                 .isInstanceOf(BizException.class)
                 .extracting("code")
                 .isEqualTo(TodoErrorCodeEnum.PARAM_INVALID.getCode());

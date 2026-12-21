@@ -14,6 +14,10 @@ import org.springframework.web.servlet.HandlerInterceptor;
  * 登录态拦截器。
  * 生产环境由公司统一登录组件解析会话后注入身份头；
  * 本实现从请求头读取 tenantId/userId 作为统一登录组件的接入占位，缺失即未登录（TODO_002）。
+ * <p>
+ * ⚠️ 安全警示（CR S8.1/G14.2，P1 遗留项）：占位实现直接信任客户端可伪造的身份头，
+ * 若应用可被绕过网关直连则存在水平越权写入风险。上线前必须替换为统一登录组件的会话解析结果，
+ * 业务代码零改动（见 impl.md 遗留 #1）。
  *
  * @author AiWork
  */

@@ -209,16 +209,16 @@ L102|    }
 
 ### P0
 
-- [ ] **P0** `src/main/resources/application.yml:10-11` — 移除 `MYSQL_USERNAME`/`MYSQL_PASSWORD` 的 `root` 默认值（改为空默认或删除默认值），强制由环境变量/配置中心注入（S9.1）
+- [x] **P0** `src/main/resources/application.yml:10-11` — 已移除 `MYSQL_USERNAME`/`MYSQL_PASSWORD` 的 `root` 默认值（改为空默认 `${MYSQL_USERNAME:}`/`${MYSQL_PASSWORD:}`），强制由环境变量/配置中心注入（S9.1）✅ 已修复 2026-12-21
 
 ### P1
 
-- [ ] **P1** `src/main/java/com/personal/space/web/interceptor/LoginInterceptor.java:31-32` — 接入公司统一登录组件，以会话解析结果替换直接读取 `X-Tenant-Id`/`X-User-Id` 请求头的占位实现（S8.1/G14.2）
-- [ ] **P1** `src/test/java/com/personal/space/todo/service/impl/TodoServiceImplTest.java:76` — 将 `LocalDateTime.now()` 改为固定值 `LocalDateTime.of(...)` 或显式指定 `ZoneId`（M016）
+- [ ] **P1** `src/main/java/com/personal/space/web/interceptor/LoginInterceptor.java:31-32` — 接入公司统一登录组件，以会话解析结果替换直接读取 `X-Tenant-Id`/`X-User-Id` 请求头的占位实现（S8.1/G14.2）➡️ 保留遗留：依赖外部统一登录组件基建，本仓库无法闭环；已在类 Javadoc 中补充安全警示，上线前必办
+- [x] **P1** `src/test/java/com/personal/space/todo/service/impl/TodoServiceImplTest.java:76` — 已将 `LocalDateTime.now()` 改为固定值 `LocalDateTime.of(2026, 12, 21, 10, 30, 0)`（M016）✅ 已修复 2026-12-21
 
 ### P2（可选）
 
-- [ ] **P2** `src/main/java/com/personal/space/common/model/Result.java:32,36` — 为 `ok`/`fail` 补充 Javadoc（A7.1）
-- [ ] **P2** `src/test/java/com/personal/space/todo/service/impl/TodoServiceImplTest.java` — 补 title 全空白（`" "`）→ TODO_001 的边界用例（G11.2）
-- [ ] **P2** `src/main/resources/application.yml:9` — 显式配置 JDBC `connectTimeout`/`socketTimeout`，生产环境开启 SSL（G9.2/S9.3）
-- [ ] **P2** `G16.1`/`G17.1` — 上线 checklist 补齐接口 QPS/RT/错误率指标埋点与配置中心应急开关（design §6.5/§7.3）
+- [x] **P2** `src/main/java/com/personal/space/common/model/Result.java:32,36` — 已为 `ok`/`fail` 补充 Javadoc（A7.1）✅ 已修复 2026-12-21
+- [x] **P2** `src/test/java/com/personal/space/todo/service/impl/TodoServiceImplTest.java` — 已补 title 全空白（`" "`）→ TODO_001 边界用例 `should_throwBizException_when_titleBlank`（G11.2）✅ 已修复 2026-12-21
+- [x] **P2** `src/main/resources/application.yml:9` — 已显式配置 JDBC `connectTimeout=5000`/`socketTimeout=30000`；生产 SSL 通过 `MYSQL_URL` 整体覆盖注入 `useSSL=true`（默认 URL 仅本地开发使用，已加注释说明）（G9.2/S9.3）✅ 已修复 2026-12-21
+- [ ] **P2** `G16.1`/`G17.1` — 上线 checklist 补齐接口 QPS/RT/错误率指标埋点与配置中心应急开关（design §6.5/§7.3）➡️ 保留遗留：依赖外部监控/配置中心基建

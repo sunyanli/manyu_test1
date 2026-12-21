@@ -29,10 +29,25 @@ public class Result<T> {
         this.data = data;
     }
 
+    /**
+     * 构造成功出参，code 固定为 OK。
+     *
+     * @param data 业务数据
+     * @param <T>  业务数据类型
+     * @return 成功结果
+     */
     public static <T> Result<T> ok(T data) {
         return new Result<>(SUCCESS_CODE, "SUCCESS", data);
     }
 
+    /**
+     * 构造失败出参，data 固定为 null。
+     *
+     * @param code 业务错误码（如 TODO_001）
+     * @param msg  对外可读提示信息
+     * @param <T>  业务数据类型
+     * @return 失败结果
+     */
     public static <T> Result<T> fail(String code, String msg) {
         return new Result<>(code, msg, null);
     }
