@@ -1,0 +1,13 @@
+{
+  "task_id": "DEV-6067e258-f92d-11f1-83be-47d7742a16ba-d4579166-0a7a-4c23-a38d-bc3bc2144cc3",
+  "stage": "review",
+  "job": "代码评审",
+  "skill": "code-review-skill",
+  "blocker_count": 0,
+  "important_count": 2,
+  "nit_count": 3,
+  "decision": "comment",
+  "report_path": ".agents/20261221-1221产品空间-新建_目标_帮助用户记/cr_report.md",
+  "reviewed_at": "2026-12-21",
+  "notes": "无阻断项。重要建议2条：①响应 createTime 恒为 null（无 MetaObjectHandler，FieldFill 空转，DB 默认值仅库层生效），与设计契约 §4 不符，建议 service 显式 setCreateTime；②缺 name=100 边界与 description>500 校验测试。"
+}
