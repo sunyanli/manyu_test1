@@ -1,0 +1,11 @@
+-- todo 表
+CREATE TABLE IF NOT EXISTS todo (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL COMMENT '事项名称',
+    description VARCHAR(500) DEFAULT NULL COMMENT '事项描述',
+    status VARCHAR(20) NOT NULL DEFAULT 'TODO' COMMENT '状态: TODO/DONE（DONE 为后续扩展预留）',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    INDEX idx_status (status),
+    INDEX idx_create_time (create_time)
+) COMMENT '待办事项表';

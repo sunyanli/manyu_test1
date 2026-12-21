@@ -1,0 +1,321 @@
+# New files diff (untracked, vs empty)
+diff --git a/src/main/resources/db/migration/V2__add_todo.sql b/src/main/resources/db/migration/V2__add_todo.sql
+new file mode 100644
+index 0000000..c58c8e3
+--- /dev/null
++++ b/src/main/resources/db/migration/V2__add_todo.sql
+@@ -0,0 +1,11 @@
++-- todo 表
++CREATE TABLE IF NOT EXISTS todo (
++    id BIGINT AUTO_INCREMENT PRIMARY KEY,
++    name VARCHAR(100) NOT NULL COMMENT '事项名称',
++    description VARCHAR(500) DEFAULT NULL COMMENT '事项描述',
++    status VARCHAR(20) NOT NULL DEFAULT 'TODO' COMMENT '状态: TODO/DONE（DONE 为后续扩展预留）',
++    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
++    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
++    INDEX idx_status (status),
++    INDEX idx_create_time (create_time)
++) COMMENT '待办事项表';
+diff --git a/src/main/java/com/example/orgmgmt/entity/Todo.java b/src/main/java/com/example/orgmgmt/entity/Todo.java
+new file mode 100644
+index 0000000..6f2c938
+--- /dev/null
++++ b/src/main/java/com/example/orgmgmt/entity/Todo.java
+@@ -0,0 +1,29 @@
++package com.example.orgmgmt.entity;
++
++import com.baomidou.mybatisplus.annotation.*;
++import lombok.Data;
++
++import java.time.LocalDateTime;
++
++/**
++ * 待办事项实体
++ */
++@Data
++@TableName("todo")
++public class Todo {
++
++    @TableId(type = IdType.AUTO)
++    private Long id;
++
++    private String name;
++
++    private String description;
++
++    private String status;
++
++    @TableField(fill = FieldFill.INSERT)
++    private LocalDateTime createTime;
++
++    @TableField(fill = FieldFill.INSERT_UPDATE)
++    private LocalDateTime updateTime;
++}
+diff --git a/src/main/java/com/example/orgmgmt/mapper/TodoMapper.java b/src/main/java/com/example/orgmgmt/mapper/TodoMapper.java
+new file mode 100644
+index 0000000..ca12f19
+--- /dev/null
++++ b/src/main/java/com/example/orgmgmt/mapper/TodoMapper.java
+@@ -0,0 +1,9 @@
++package com.example.orgmgmt.mapper;
++
++import com.baomidou.mybatisplus.core.mapper.BaseMapper;
++import com.example.orgmgmt.entity.Todo;
++import org.apache.ibatis.annotations.Mapper;
++
++@Mapper
++public interface TodoMapper extends BaseMapper<Todo> {
++}
+diff --git a/src/main/java/com/example/orgmgmt/dto/TodoCreateRequest.java b/src/main/java/com/example/orgmgmt/dto/TodoCreateRequest.java
+new file mode 100644
+index 0000000..c551889
+--- /dev/null
++++ b/src/main/java/com/example/orgmgmt/dto/TodoCreateRequest.java
+@@ -0,0 +1,21 @@
++package com.example.orgmgmt.dto;
++
++import jakarta.validation.constraints.NotBlank;
++import jakarta.validation.constraints.Size;
++import lombok.Data;
++
++/**
++ * 待办事项创建请求 DTO
++ */
++@Data
++public class TodoCreateRequest {
++
++    /** 事项名称，必填，≤100 字符 */
++    @NotBlank(message = "事项名称不能为空")
++    @Size(max = 100, message = "事项名称不能超过100个字符")
++    private String name;
++
++    /** 事项描述，选填，≤500 字符 */
++    @Size(max = 500, message = "事项描述不能超过500个字符")
++    private String description;
++}
+diff --git a/src/main/java/com/example/orgmgmt/dto/TodoVO.java b/src/main/java/com/example/orgmgmt/dto/TodoVO.java
+new file mode 100644
+index 0000000..9b3688e
+--- /dev/null
++++ b/src/main/java/com/example/orgmgmt/dto/TodoVO.java
+@@ -0,0 +1,22 @@
++package com.example.orgmgmt.dto;
++
++import lombok.Data;
++
++import java.time.LocalDateTime;
++
++/**
++ * 待办事项视图对象
++ */
++@Data
++public class TodoVO {
++
++    private Long id;
++
++    private String name;
++
++    private String description;
++
++    private String status;
++
++    private LocalDateTime createTime;
++}
+diff --git a/src/main/java/com/example/orgmgmt/service/TodoService.java b/src/main/java/com/example/orgmgmt/service/TodoService.java
+new file mode 100644
+index 0000000..4e437db
+--- /dev/null
++++ b/src/main/java/com/example/orgmgmt/service/TodoService.java
+@@ -0,0 +1,15 @@
++package com.example.orgmgmt.service;
++
++import com.example.orgmgmt.dto.TodoCreateRequest;
++import com.example.orgmgmt.dto.TodoVO;
++
++/**
++ * 待办事项服务
++ */
++public interface TodoService {
++
++    /**
++     * 新建待办事项，status 固定写入 TODO
++     */
++    TodoVO create(TodoCreateRequest request);
++}
+diff --git a/src/main/java/com/example/orgmgmt/service/impl/TodoServiceImpl.java b/src/main/java/com/example/orgmgmt/service/impl/TodoServiceImpl.java
+new file mode 100644
+index 0000000..9a1b59b
+--- /dev/null
++++ b/src/main/java/com/example/orgmgmt/service/impl/TodoServiceImpl.java
+@@ -0,0 +1,45 @@
++package com.example.orgmgmt.service.impl;
++
++import com.example.orgmgmt.dto.TodoCreateRequest;
++import com.example.orgmgmt.dto.TodoVO;
++import com.example.orgmgmt.entity.Todo;
++import com.example.orgmgmt.mapper.TodoMapper;
++import com.example.orgmgmt.service.TodoService;
++import lombok.RequiredArgsConstructor;
++import lombok.extern.slf4j.Slf4j;
++import org.springframework.stereotype.Service;
++
++/**
++ * 待办事项服务实现
++ */
++@Slf4j
++@Service
++@RequiredArgsConstructor
++public class TodoServiceImpl implements TodoService {
++
++    /** 创建时固定写入的状态，DONE 为后续扩展预留 */
++    private static final String STATUS_TODO = "TODO";
++
++    private final TodoMapper todoMapper;
++
++    @Override
++    public TodoVO create(TodoCreateRequest request) {
++        Todo todo = new Todo();
++        todo.setName(request.getName());
++        todo.setDescription(request.getDescription());
++        todo.setStatus(STATUS_TODO);
++        todoMapper.insert(todo);
++        log.info("创建待办事项成功, id={}, name={}", todo.getId(), todo.getName());
++        return convertToVO(todo);
++    }
++
++    private TodoVO convertToVO(Todo todo) {
++        TodoVO vo = new TodoVO();
++        vo.setId(todo.getId());
++        vo.setName(todo.getName());
++        vo.setDescription(todo.getDescription());
++        vo.setStatus(todo.getStatus());
++        vo.setCreateTime(todo.getCreateTime());
++        return vo;
++    }
++}
+diff --git a/src/main/java/com/example/orgmgmt/controller/TodoController.java b/src/main/java/com/example/orgmgmt/controller/TodoController.java
+new file mode 100644
+index 0000000..51be39f
+--- /dev/null
++++ b/src/main/java/com/example/orgmgmt/controller/TodoController.java
+@@ -0,0 +1,29 @@
++package com.example.orgmgmt.controller;
++
++import com.example.orgmgmt.common.ApiResponse;
++import com.example.orgmgmt.dto.TodoCreateRequest;
++import com.example.orgmgmt.dto.TodoVO;
++import com.example.orgmgmt.service.TodoService;
++import jakarta.validation.Valid;
++import lombok.RequiredArgsConstructor;
++import org.springframework.web.bind.annotation.*;
++
++/**
++ * 待办事项控制器
++ */
++@RestController
++@RequestMapping("/api/todos")
++@RequiredArgsConstructor
++public class TodoController {
++
++    private final TodoService todoService;
++
++    /**
++     * 新建待办事项
++     */
++    @PostMapping
++    public ApiResponse<TodoVO> create(@Valid @RequestBody TodoCreateRequest request) {
++        TodoVO vo = todoService.create(request);
++        return ApiResponse.success(vo);
++    }
++}
+diff --git a/src/test/java/com/example/orgmgmt/service/TodoServiceImplTest.java b/src/test/java/com/example/orgmgmt/service/TodoServiceImplTest.java
+new file mode 100644
+index 0000000..1606412
+--- /dev/null
++++ b/src/test/java/com/example/orgmgmt/service/TodoServiceImplTest.java
+@@ -0,0 +1,85 @@
++package com.example.orgmgmt.service;
++
++import com.example.orgmgmt.dto.TodoCreateRequest;
++import com.example.orgmgmt.dto.TodoVO;
++import com.example.orgmgmt.entity.Todo;
++import com.example.orgmgmt.mapper.TodoMapper;
++import com.example.orgmgmt.service.impl.TodoServiceImpl;
++import jakarta.validation.ConstraintViolation;
++import jakarta.validation.Validation;
++import jakarta.validation.Validator;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.extension.ExtendWith;
++import org.mockito.ArgumentCaptor;
++import org.mockito.InjectMocks;
++import org.mockito.Mock;
++import org.mockito.junit.jupiter.MockitoExtension;
++
++import java.util.Set;
++
++import static org.junit.jupiter.api.Assertions.*;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.Mockito.*;
++
++/**
++ * TodoServiceImpl 单元测试
++ *
++ * 使用 Mockito 模拟 TodoMapper，不连接真实数据库。
++ */
++@ExtendWith(MockitoExtension.class)
++@DisplayName("TodoServiceImpl 单元测试")
++class TodoServiceImplTest {
++
++    @Mock
++    private TodoMapper todoMapper;
++
++    @InjectMocks
++    private TodoServiceImpl todoService;
++
++    private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
++
++    @BeforeEach
++    void setUp() {
++        // 模拟 insert 后 id 被回填
++        lenient().when(todoMapper.insert(any(Todo.class))).thenAnswer(invocation -> {
++            Todo todo = invocation.getArgument(0);
++            todo.setId(1L);
++            return 1;
++        });
++    }
++
++    @Test
++    @DisplayName("创建成功：name 落库、status 默认 TODO、返回完整 TodoVO")
++    void create_success() {
++        TodoCreateRequest request = new TodoCreateRequest();
++        request.setName("写周报");
++        request.setDescription("本周工作总结");
++
++        TodoVO vo = todoService.create(request);
++
++        assertEquals(1L, vo.getId());
++        assertEquals("写周报", vo.getName());
++        assertEquals("本周工作总结", vo.getDescription());
++        assertEquals("TODO", vo.getStatus());
++
++        ArgumentCaptor<Todo> captor = ArgumentCaptor.forClass(Todo.class);
++        verify(todoMapper).insert(captor.capture());
++        Todo saved = captor.getValue();
++        assertEquals("写周报", saved.getName());
++        assertEquals("TODO", saved.getStatus());
++    }
++
++    @Test
++    @DisplayName("name 为空白时校验失败")
++    void validate_nameBlank() {
++        TodoCreateRequest request = new TodoCreateRequest();
++        request.setName("  ");
++
++        Set<ConstraintViolation<TodoCreateRequest>> violations = validator.validate(request);
++
++        assertFalse(violations.isEmpty());
++        assertTrue(violations.stream().anyMatch(v -> v.getPropertyPath().toString().equals("name")));
++    }
++}
