@@ -1,0 +1,14 @@
+{
+  "task_id": "DEV-6067e258-f92d-11f1-83be-47d7742a16ba-1b3b0493-277a-4da4-af37-ddbb6c35fe55",
+  "stage": "review",
+  "job": "代码评审",
+  "skill": "dtazziboot-java-code-review",
+  "change": "1221个人空间-新建（最小闭环：仅创建待办事项）",
+  "reviewed_commit": "82e5e3d",
+  "blocker_count": 1,
+  "p1_count": 2,
+  "p2_count": 6,
+  "merge_advice": "阻止合并",
+  "report": ".agents/20261221-1221个人空间-新建_目标_帮助用户记/cr_report.md",
+  "checklist": ".agents/20261221-1221个人空间-新建_目标_帮助用户记/2026-12-21-todo-create-cr-checklist.md"
+}
