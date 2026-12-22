@@ -1,21 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import ReactECharts from 'echarts-for-react';
-
-const API_BASE = 'http://localhost:8080';
-
-/** 获取当前用户 ID（从 SSO 或登录态获取，此处使用默认值） */
-function getUserId() {
-  return localStorage.getItem('userId') || 'anonymous';
-}
-
-/** 带 X-User-Id 头的 fetch 封装 */
-function apiFetch(url, options) {
-  const headers = {
-    'X-User-Id': getUserId(),
-    ...(options && options.headers),
-  };
-  return fetch(url, { ...options, headers });
-}
+import { API_BASE, apiFetch } from './api/apiClient';
+import PersonalSpaceTab from './components/PersonalSpaceTab';
 
 // ==================== Tab 组件 ====================
 
@@ -293,6 +279,7 @@ export default function AlgorithmDashboard() {
     { key: 'helloworld', label: 'Hello World' },
     { key: 'hash', label: '哈希算法' },
     { key: 'bubbleSort', label: '冒泡排序' },
+    { key: 'personalSpace', label: '个人空间' },
   ];
 
   return (
@@ -325,6 +312,7 @@ export default function AlgorithmDashboard() {
       {activeTab === 'helloworld' && <HelloWorldTab />}
       {activeTab === 'hash' && <HashTab />}
       {activeTab === 'bubbleSort' && <BubbleSortTab />}
+      {activeTab === 'personalSpace' && <PersonalSpaceTab />}
 
       {/* 报表区域 */}
       <ReportPanel />

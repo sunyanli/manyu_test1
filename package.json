@@ -9,9 +9,13 @@
     "echarts": "^5.5.0",
     "echarts-for-react": "^3.0.2"
   },
+  "devDependencies": {
+    "@testing-library/react": "^13.4.0"
+  },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build"
+    "build": "react-scripts build",
+    "test": "react-scripts test"
   },
   "browserslist": {
     "production": [">0.2%", "not dead", "not op_mini all"],
